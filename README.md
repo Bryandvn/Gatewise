@@ -2,6 +2,8 @@
 
 Visitor codes, levy control and prepaid electricity for gated estates. It's a mobile web app that can be installed with "Add to Home Screen".
 
+There is also a native Android/iPhone app built with Flutter in [`app/`](app/README.md). It uses the same Supabase database and server functions.
+
 - **Residents** sign up with their phone number (SMS code), the estate code and their house number. They can:
   - top up a wallet
   - create one-time or timed visitor codes with a QR, and share them on WhatsApp
