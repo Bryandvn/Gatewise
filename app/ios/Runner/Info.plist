@@ -4,6 +4,8 @@
 <dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Gatewise uses the camera to scan visitor QR codes at the gate.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Gatewise uses your photos so you can choose a profile picture.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

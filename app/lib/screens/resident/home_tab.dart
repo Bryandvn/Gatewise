@@ -90,7 +90,7 @@ class _Header extends StatelessWidget {
     final fresh = app.visits.any((v) => v.createdAt.isAfter(today));
     return Row(
       children: [
-        Avatar(p.initials),
+        Avatar(p.initials, url: p.avatarUrl),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -137,18 +137,34 @@ class _Header extends StatelessWidget {
 class Avatar extends StatelessWidget {
   final String text;
   final double size;
-  const Avatar(this.text, {super.key, this.size = 42});
+
+  /// Profile photo. Falls back to the initials if missing or it fails to load.
+  final String? url;
+  const Avatar(this.text, {super.key, this.size = 42, this.url});
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    alignment: Alignment.center,
-    decoration: const BoxDecoration(color: G.gold, shape: BoxShape.circle),
-    child: Text(
-      text,
-      style: archivo(size: size * .33, weight: FontWeight.w800, color: G.goldInk),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final initials = Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(color: G.gold, shape: BoxShape.circle),
+      child: Text(
+        text,
+        style: archivo(size: size * .33, weight: FontWeight.w800, color: G.goldInk),
+      ),
+    );
+    if (url == null || url!.isEmpty) return initials;
+    return ClipOval(
+      child: Image.network(
+        url!,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => initials,
+        loadingBuilder: (_, child, progress) => progress == null ? child : initials,
+      ),
+    );
+  }
 }
 
 class _WalletCard extends StatefulWidget {

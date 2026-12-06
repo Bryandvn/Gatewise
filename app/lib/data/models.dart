@@ -5,18 +5,25 @@ DateTime? _dtn(dynamic v) => v == null ? null : DateTime.parse(v as String);
 double _num(dynamic v) => v == null ? 0 : (v is num ? v.toDouble() : double.tryParse('$v') ?? 0);
 
 class Profile {
-  final String id, fullName, role;
-  final String? phone, estateId, houseId;
+  final String id, fullName, role, first, last, address, country;
+  final String? phone, email, avatarUrl, estateId, houseId;
   Profile.fromJson(Map<String, dynamic> j)
     : id = j['id'],
       fullName = (j['full_name'] ?? '') as String,
+      first = (j['first_name'] ?? '') as String,
+      last = (j['last_name'] ?? '') as String,
+      address = (j['address'] ?? '') as String,
+      country = (j['country'] ?? 'Nigeria') as String,
       role = (j['role'] ?? 'resident') as String,
       phone = j['phone'],
+      email = j['email'],
+      avatarUrl = j['avatar_url'],
       estateId = j['estate_id'],
       houseId = j['house_id'];
 
   bool get isStaff => role == 'guard' || role == 'manager';
   String get firstName {
+    if (first.trim().isNotEmpty) return first.trim();
     final f = fullName.trim().split(RegExp(r'\s+')).first;
     return f.isEmpty ? 'there' : f;
   }

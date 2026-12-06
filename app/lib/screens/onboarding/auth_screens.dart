@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,7 @@ import '../../core/theme.dart';
 import '../../data/api.dart';
 import '../../data/app_state.dart';
 import '../../widgets/ui.dart';
+import '../shared/info_screen.dart';
 import 'welcome_screen.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -17,28 +19,89 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
-  final _name = TextEditingController(), _phone = TextEditingController(), _house = TextEditingController(), _code = TextEditingController();
+  final _first = TextEditingController(),
+      _last = TextEditingController(),
+      _email = TextEditingController(),
+      _phone = TextEditingController(),
+      _address = TextEditingController(),
+      _house = TextEditingController(),
+      _code = TextEditingController();
+  late final _all = [_first, _last, _email, _phone, _address, _house, _code];
+  late final _termsTap = TapGestureRecognizer()..onTap = () => InfoScreen.open(context, const InfoScreen.terms());
+  late final _privacyTap = TapGestureRecognizer()..onTap = () => InfoScreen.open(context, const InfoScreen.privacy());
+  String _country = 'Nigeria';
+  bool _agreed = false;
 
   @override
   void initState() {
     super.initState();
     final d = app.signupDraft;
     if (d != null) {
-      _name.text = d.name;
+      _first.text = d.first;
+      _last.text = d.last;
+      _email.text = d.email;
+      _address.text = d.address;
+      _country = d.country;
       _house.text = d.house;
       _code.text = d.code;
     }
+    for (final c in _all) {
+      c.addListener(_changed);
+    }
   }
 
+  void _changed() => setState(() {});
+
+  @override
+  void dispose() {
+    for (final c in _all) {
+      c.dispose();
+    }
+    _termsTap.dispose();
+    _privacyTap.dispose();
+    super.dispose();
+  }
+
+  bool get _emailOk => isEmail(_email.text);
+  bool get _phoneOk => toE164(_phone.text) != null;
+  bool get _valid =>
+      _agreed &&
+      _emailOk &&
+      _phoneOk &&
+      [_first, _last, _address, _house, _code].every((c) => c.text.trim().isNotEmpty);
+
   Future<void> _submit() async {
-    final name = _name.text.trim(), house = _house.text.trim(), code = _code.text.trim().toUpperCase();
-    if (name.isEmpty || house.isEmpty || code.isEmpty) throw AppError('Fill in your name, house number and estate code');
     final phone = toE164(_phone.text);
-    if (phone == null) throw AppError('Enter a valid Nigerian phone number');
-    app.signupDraft = (name: name, house: house, code: code);
+    if (!_valid || phone == null) throw AppError('Fill in every field and accept the terms');
+    app.signupDraft = SignupDraft(
+      first: _first.text.trim(),
+      last: _last.text.trim(),
+      email: _email.text.trim().toLowerCase(),
+      address: _address.text.trim(),
+      country: _country,
+      house: _house.text.trim(),
+      code: _code.text.trim().toUpperCase(),
+    );
     await app.sendOtp(phone);
     if (mounted) Navigator.of(context).push(MaterialPageRoute(builder: (_) => OtpScreen(phone: phone)));
   }
+
+  Widget _half(String label, TextEditingController c, {String hint = '', int flex = 1, TextCapitalization caps = TextCapitalization.none, Iterable<String>? autofill}) =>
+      Expanded(
+        flex: flex,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FieldLabel(label),
+            TextField(
+              controller: c,
+              textCapitalization: caps,
+              autofillHints: autofill,
+              decoration: InputDecoration(hintText: hint),
+            ),
+          ],
+        ),
+      );
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -60,50 +123,96 @@ class _SignUpScreenState extends State<SignUpScreen> {
           h2('Create your account'),
           const SizedBox(height: 6),
           muted('Use the estate code from your estate office.'),
-          const FieldLabel('Full name'),
-          TextField(
-            controller: _name,
-            textCapitalization: TextCapitalization.words,
-            autofillHints: const [AutofillHints.name],
-            decoration: const InputDecoration(hintText: 'e.g. Adaeze Okafor'),
-          ),
-          const FieldLabel('Phone number'),
-          PhoneField(controller: _phone),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                flex: 10,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const FieldLabel('House no.'),
-                    TextField(
-                      controller: _house,
-                      decoration: const InputDecoration(hintText: '12'),
-                    ),
-                  ],
-                ),
-              ),
+              _half('First name', _first, hint: 'Adaeze', caps: TextCapitalization.words, autofill: const [AutofillHints.givenName]),
               const SizedBox(width: 10),
-              Expanded(
-                flex: 14,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const FieldLabel('Estate code'),
-                    TextField(
-                      controller: _code,
-                      textCapitalization: TextCapitalization.characters,
-                      decoration: const InputDecoration(hintText: 'From the office'),
-                    ),
-                  ],
-                ),
-              ),
+              _half('Last name', _last, hint: 'Okafor', caps: TextCapitalization.words, autofill: const [AutofillHints.familyName]),
             ],
           ),
+          const FieldLabel('Email'),
+          TextField(
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            decoration: InputDecoration(
+              hintText: 'you@example.com',
+              errorText: _email.text.trim().isNotEmpty && !_emailOk ? 'Enter a valid email address' : null,
+            ),
+          ),
+          const FieldLabel('Phone number'),
+          PhoneField(controller: _phone),
+          if (_phone.text.trim().length >= 10 && !_phoneOk)
+            Padding(
+              padding: const EdgeInsets.only(top: 6, left: 4),
+              child: Text('Enter a valid Nigerian phone number', style: archivo(size: 12, color: G.badInk)),
+            ),
+          const FieldLabel('Address'),
+          TextField(
+            controller: _address,
+            textCapitalization: TextCapitalization.words,
+            autofillHints: const [AutofillHints.fullStreetAddress],
+            decoration: const InputDecoration(hintText: 'Street, area, city'),
+          ),
+          const FieldLabel('Country'),
+          CountryField(value: _country, onChanged: (v) => setState(() => _country = v)),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _half('House no.', _house, hint: '12', flex: 10),
+              const SizedBox(width: 10),
+              _half('Estate code', _code, hint: 'From the office', flex: 14, caps: TextCapitalization.characters),
+            ],
+          ),
+          const SizedBox(height: 16),
+          InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () => setState(() => _agreed = !_agreed),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: Checkbox(
+                    value: _agreed,
+                    activeColor: G.em,
+                    side: const BorderSide(color: G.line, width: 1.5),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                    onChanged: (v) => setState(() => _agreed = v ?? false),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text.rich(
+                      TextSpan(
+                        text: 'I have read and agree to the ',
+                        style: archivo(size: 14, color: G.mute, height: 1.4),
+                        children: [
+                          TextSpan(
+                            text: 'Terms of Service',
+                            recognizer: _termsTap,
+                            style: archivo(size: 14, weight: FontWeight.w700, color: G.em, height: 1.4),
+                          ),
+                          const TextSpan(text: ' and '),
+                          TextSpan(
+                            text: 'Privacy Policy',
+                            recognizer: _privacyTap,
+                            style: archivo(size: 14, weight: FontWeight.w700, color: G.em, height: 1.4),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 22),
-          GwButton('Send verification code', onPressed: _submit),
+          GwButton('Send verification code', onPressed: _valid ? _submit : null),
           const SizedBox(height: 14),
           Center(
             child: switchLink(

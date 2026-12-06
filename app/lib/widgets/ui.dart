@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/countries.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
 import '../data/api.dart';
@@ -209,6 +210,29 @@ class PhoneField extends StatelessWidget {
     ],
   );
 }
+
+class CountryField extends StatelessWidget {
+  final String value;
+  final ValueChanged<String> onChanged;
+  const CountryField({super.key, required this.value, required this.onChanged});
+  @override
+  Widget build(BuildContext context) {
+    final options = countries.contains(value) ? countries : [value, ...countries];
+    return DropdownButtonFormField<String>(
+      initialValue: value,
+      isExpanded: true,
+      menuMaxHeight: 360,
+      borderRadius: BorderRadius.circular(14),
+      icon: const Icon(Icons.keyboard_arrow_down_rounded, color: G.mute),
+      style: archivo(color: G.ink),
+      items: [for (final c in options) DropdownMenuItem(value: c, child: Text(c))],
+      onChanged: (v) => v == null ? null : onChanged(v),
+    );
+  }
+}
+
+/// Simple email check for forms. Empty is not valid.
+bool isEmail(String s) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s.trim());
 
 class BackBtn extends StatelessWidget {
   final VoidCallback? onTap;

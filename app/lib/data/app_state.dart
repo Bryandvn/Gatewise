@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../widgets/ui.dart';
@@ -26,7 +28,11 @@ class AppState extends ChangeNotifier {
   List<GateEvent> visits = [];
 
   /// Kept between sign up and the OTP screen.
-  ({String name, String house, String code})? signupDraft;
+  SignupDraft? signupDraft;
+
+  /// Settings saved on this device. The dark palette and the biometric lock are not built yet,
+  /// so these only remember the choice for now.
+  bool darkTheme = false, biometric = false;
 
   RealtimeChannel? _houseChannel;
   StreamSubscription<AuthState>? _authSub;
@@ -37,6 +43,11 @@ class AppState extends ChangeNotifier {
   Future<void> boot() async {
     final started = DateTime.now();
     Api.config().then((c) => cfg = c);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      darkTheme = prefs.getBool(_darkKey) ?? false;
+      biometric = prefs.getBool(_bioKey) ?? false;
+    } catch (_) {}
     _authSub = db.auth.onAuthStateChange.listen((s) {
       if (s.event == AuthChangeEvent.signedOut) {
         _clear();
@@ -143,7 +154,19 @@ class AppState extends ChangeNotifier {
     await loadProfile();
     final d = signupDraft;
     if (!profileComplete && d != null && d.code.isNotEmpty) {
-      await db.rpc('complete_profile', params: {'p_name': d.name, 'p_join_code': d.code, 'p_house': d.house});
+      await db.rpc(
+        'complete_profile',
+        params: {
+          'p_name': d.name,
+          'p_join_code': d.code,
+          'p_house': d.house,
+          'p_first_name': d.first,
+          'p_last_name': d.last,
+          'p_email': d.email,
+          'p_address': d.address,
+          'p_country': d.country,
+        },
+      );
     }
     await enterApp();
     if (profileComplete) {
@@ -156,6 +179,56 @@ class AppState extends ChangeNotifier {
     await db.rpc('complete_profile', params: {'p_name': name, 'p_join_code': code, 'p_house': house});
     await enterApp();
     toast('Welcome to Gatewise, ${profile!.firstName}');
+  }
+
+  Future<void> updateProfile({required String first, required String last, required String email, required String address, required String country}) async {
+    final row = await db.rpc(
+      'update_my_profile',
+      params: {'p_first_name': first, 'p_last_name': last, 'p_email': email, 'p_address': address, 'p_country': country},
+    );
+    profile = Profile.fromJson(asMap(row));
+    notifyListeners();
+  }
+
+  /// Uploads a new profile photo to the avatars bucket (`avatars/<user id>/...`) and removes the old ones.
+  Future<void> setAvatar(Uint8List bytes, String ext) async {
+    final uid = db.auth.currentUser!.id;
+    final bucket = db.storage.from('avatars');
+    final old = await bucket.list(path: uid);
+    final path = '$uid/${DateTime.now().millisecondsSinceEpoch}.$ext';
+    await bucket.uploadBinary(path, bytes, fileOptions: FileOptions(upsert: true, contentType: ext == 'png' ? 'image/png' : 'image/jpeg'));
+    final row = await db.rpc('set_my_avatar', params: {'p_url': bucket.getPublicUrl(path)});
+    profile = Profile.fromJson(asMap(row));
+    notifyListeners();
+    if (old.isNotEmpty) {
+      try {
+        await bucket.remove([for (final f in old) '$uid/${f.name}']);
+      } catch (_) {}
+    }
+  }
+
+  /// Deletes the sign-in and everything that belongs to it, then signs out.
+  Future<void> deleteAccount() async {
+    final uid = db.auth.currentUser!.id;
+    try {
+      final bucket = db.storage.from('avatars');
+      final files = await bucket.list(path: uid);
+      if (files.isNotEmpty) await bucket.remove([for (final f in files) '$uid/${f.name}']);
+    } catch (_) {}
+    await db.rpc('delete_my_account');
+    await signOut();
+  }
+
+  Future<void> setDarkTheme(bool on) async {
+    darkTheme = on;
+    notifyListeners();
+    await (await SharedPreferences.getInstance()).setBool(_darkKey, on);
+  }
+
+  Future<void> setBiometric(bool on) async {
+    biometric = on;
+    notifyListeners();
+    await (await SharedPreferences.getInstance()).setBool(_bioKey, on);
   }
 
   Future<Pass> createPass(String visitor, String kind, int hours) async {
@@ -209,6 +282,23 @@ class AppState extends ChangeNotifier {
 }
 
 final app = AppState.I;
+
+const _darkKey = 'pref_dark_theme', _bioKey = 'pref_biometric';
+
+/// What the person typed on the sign up screen, kept until the OTP is verified.
+class SignupDraft {
+  final String first, last, email, address, country, house, code;
+  const SignupDraft({
+    required this.first,
+    required this.last,
+    required this.email,
+    required this.address,
+    required this.country,
+    required this.house,
+    required this.code,
+  });
+  String get name => '$first $last'.trim();
+}
 
 /// Used to close pushed screens when the person signs in or out.
 final navKey = GlobalKey<NavigatorState>();

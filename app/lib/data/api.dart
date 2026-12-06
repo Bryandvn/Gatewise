@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -57,13 +58,26 @@ bool isNetworkError(Object e) {
       s.contains('Network is unreachable');
 }
 
-/// A short message a person can read.
+/// A short message a person can read. The full error always goes to the debug console.
 String friendly(Object e) {
-  if (isNetworkError(e)) return 'No network. Check your connection and try again.';
-  if (e is PostgrestException) return e.message;
-  if (e is AuthException) return e.message;
+  debugPrint('Gatewise error (${e.runtimeType}): $e');
   if (e is AppError) return e.message;
-  return e.toString().replaceFirst('Exception: ', '');
+  if (e is PostgrestException) return e.message;
+  if (e is StorageException) return e.message;
+  // Supabase wraps connection failures in AuthRetryableFetchException; anything else is a real auth error
+  if (e is AuthException && e is! AuthRetryableFetchException) return e.message;
+  if (isNetworkError(e) || e is AuthRetryableFetchException) {
+    return "Couldn't reach the server. Check your connection and try again. (${_short(e)})";
+  }
+  return _short(e);
+}
+
+/// First line of an error without the "Exception:" prefixes, kept short enough for a toast.
+String _short(Object e) {
+  var s = (e is AuthException ? e.message : e.toString()).split('\n').first.trim();
+  s = s.replaceFirst(RegExp(r'^(\w+Exception|ClientException)(\(.*?\))?:\s*'), '');
+  if (s.isEmpty) s = e.runtimeType.toString();
+  return s.length > 140 ? '${s.substring(0, 140)}…' : s;
 }
 
 Map<String, dynamic> asMap(dynamic v) => Map<String, dynamic>.from(v as Map);
