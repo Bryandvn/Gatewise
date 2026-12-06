@@ -4,7 +4,8 @@ import '../../core/theme.dart';
 import '../../widgets/ui.dart';
 import 'auth_screens.dart';
 
-void _push(BuildContext c, Widget w) => Navigator.of(c).push(MaterialPageRoute(builder: (_) => w));
+void _push(BuildContext c, Widget w) =>
+    Navigator.of(c).push(MaterialPageRoute(builder: (_) => w));
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -16,15 +17,31 @@ class WelcomeScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(24, 32, 24, 20),
         child: Column(
           children: [
-            h2('Your estate gate,\nin your pocket', size: 27, align: TextAlign.center),
+            h2(
+              'Your estate gate sorted,\nin your pocket',
+              size: 27,
+              align: TextAlign.center,
+            ),
             const SizedBox(height: 12),
-            muted('Invite visitors with a code, pay your levy and buy electricity, all from one app.', size: 15, align: TextAlign.center),
+            muted(
+              'Invite visitors with a code, pay your levy and buy electricity, all from one app.',
+              size: 15,
+              align: TextAlign.center,
+            ),
             const Expanded(child: _PhoneMock()),
             const Dots(0),
             const SizedBox(height: 18),
-            GwButton('CONTINUE', onPressed: () async => _push(context, const OnboardScreen(page: 1))),
+            GwButton(
+              'CONTINUE',
+              onPressed: () async =>
+                  _push(context, const OnboardScreen(page: 1)),
+            ),
             const SizedBox(height: 14),
-            _SwitchLink(text: 'Already a resident? ', link: 'Sign in', onTap: () => _push(context, const SignInScreen())),
+            _SwitchLink(
+              text: 'Already a resident? ',
+              link: 'Sign in',
+              onTap: () => _push(context, const SignInScreen()),
+            ),
           ],
         ),
       ),
@@ -35,7 +52,11 @@ class WelcomeScreen extends StatelessWidget {
 class _SwitchLink extends StatelessWidget {
   final String text, link;
   final VoidCallback onTap;
-  const _SwitchLink({required this.text, required this.link, required this.onTap});
+  const _SwitchLink({
+    required this.text,
+    required this.link,
+    required this.onTap,
+  });
   @override
   Widget build(BuildContext context) => GestureDetector(
     onTap: onTap,
@@ -54,14 +75,26 @@ class _SwitchLink extends StatelessWidget {
   );
 }
 
-Widget switchLink(String text, String link, VoidCallback onTap) => _SwitchLink(text: text, link: link, onTap: onTap);
+Widget switchLink(String text, String link, VoidCallback onTap) =>
+    _SwitchLink(text: text, link: link, onTap: onTap);
 
-Widget _chip({required Widget icon, required String title, required String sub}) => Container(
+Widget _chip({
+  required Widget icon,
+  required String title,
+  required String sub,
+}) => Container(
   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
   decoration: BoxDecoration(
     color: Colors.white,
     borderRadius: BorderRadius.circular(14),
-    boxShadow: const [BoxShadow(color: Color(0x590A3326), blurRadius: 24, offset: Offset(0, 12), spreadRadius: -12)],
+    boxShadow: const [
+      BoxShadow(
+        color: Color(0x590A3326),
+        blurRadius: 24,
+        offset: Offset(0, 12),
+        spreadRadius: -12,
+      ),
+    ],
   ),
   child: Row(
     mainAxisSize: MainAxisSize.min,
@@ -98,7 +131,9 @@ class _PhoneMock extends StatelessWidget {
           height: 260,
           decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            gradient: RadialGradient(colors: [Color(0xFFEEF6F2), Color(0xFFE2EFE8)]),
+            gradient: RadialGradient(
+              colors: [Color(0xFFEEF6F2), Color(0xFFE2EFE8)],
+            ),
           ),
         ),
         Positioned(
@@ -110,11 +145,21 @@ class _PhoneMock extends StatelessWidget {
             decoration: BoxDecoration(
               color: G.ink,
               borderRadius: BorderRadius.circular(28),
-              boxShadow: const [BoxShadow(color: Color(0x8C0A3326), blurRadius: 40, offset: Offset(0, 24), spreadRadius: -22)],
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x8C0A3326),
+                  blurRadius: 40,
+                  offset: Offset(0, 24),
+                  spreadRadius: -22,
+                ),
+              ],
             ),
             child: Container(
               padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(22),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -122,7 +167,10 @@ class _PhoneMock extends StatelessWidget {
                     child: Container(
                       width: 46,
                       height: 6,
-                      decoration: BoxDecoration(color: G.ink, borderRadius: BorderRadius.circular(3)),
+                      decoration: BoxDecoration(
+                        color: G.ink,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -131,20 +179,44 @@ class _PhoneMock extends StatelessWidget {
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(color: G.em, borderRadius: BorderRadius.circular(14)),
+                    decoration: BoxDecoration(
+                      color: G.em,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                     child: Column(
                       children: [
-                        Text('Gate pass · Tunde', style: archivo(size: 8, color: const Color(0xFFBCDCCD))),
+                        Text(
+                          'Gate pass · Tunde',
+                          style: archivo(
+                            size: 8,
+                            color: const Color(0xFFBCDCCD),
+                          ),
+                        ),
                         Text(
                           '482 913',
-                          style: archivo(size: 19, weight: FontWeight.w800, color: Colors.white, spacing: 1),
+                          style: archivo(
+                            size: 19,
+                            weight: FontWeight.w800,
+                            color: Colors.white,
+                            spacing: 1,
+                          ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                          decoration: BoxDecoration(color: G.gold, borderRadius: BorderRadius.circular(99)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: G.gold,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
                           child: Text(
                             'VALID TODAY',
-                            style: archivo(size: 7.5, weight: FontWeight.w700, color: G.goldInk),
+                            style: archivo(
+                              size: 7.5,
+                              weight: FontWeight.w700,
+                              color: G.goldInk,
+                            ),
                           ),
                         ),
                       ],
@@ -153,25 +225,38 @@ class _PhoneMock extends StatelessWidget {
                   const SizedBox(height: 8),
                   Container(
                     height: 7,
-                    decoration: BoxDecoration(color: G.mint, borderRadius: BorderRadius.circular(4)),
+                    decoration: BoxDecoration(
+                      color: G.mint,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
                   ),
                   const SizedBox(height: 8),
                   FractionallySizedBox(
                     widthFactor: .7,
                     child: Container(
                       height: 7,
-                      decoration: BoxDecoration(color: G.mint, borderRadius: BorderRadius.circular(4)),
+                      decoration: BoxDecoration(
+                        color: G.mint,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
                     ),
                   ),
                   const Spacer(),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 7),
-                    decoration: BoxDecoration(color: G.wa, borderRadius: BorderRadius.circular(9)),
+                    decoration: BoxDecoration(
+                      color: G.wa,
+                      borderRadius: BorderRadius.circular(9),
+                    ),
                     child: Text(
                       'Share on WhatsApp',
                       textAlign: TextAlign.center,
-                      style: archivo(size: 8.5, weight: FontWeight.w700, color: Colors.white),
+                      style: archivo(
+                        size: 8.5,
+                        weight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ],
@@ -182,25 +267,48 @@ class _PhoneMock extends StatelessWidget {
         Positioned(
           left: 0,
           top: 30,
-          child: _chip(icon: _round(const Color(0xFF12A150), Colors.white, Icons.check_rounded), title: 'Access granted', sub: 'Main gate · 2:58 pm'),
+          child: _chip(
+            icon: _round(
+              const Color(0xFF12A150),
+              Colors.white,
+              Icons.check_rounded,
+            ),
+            title: 'Access granted',
+            sub: 'Main gate · 2:58 pm',
+          ),
         ),
         Positioned(
           right: 0,
           top: 120,
-          child: _chip(icon: _round(const Color(0xFFFFF3C4), const Color(0xFFC08F00), Icons.bolt_rounded), title: '44.0 kWh token', sub: 'Paid ₦10,000'),
+          child: _chip(
+            icon: _round(
+              const Color(0xFFFFF3C4),
+              const Color(0xFFC08F00),
+              Icons.bolt_rounded,
+            ),
+            title: '44.0 kWh token',
+            sub: 'Paid ₦10,000',
+          ),
         ),
         Positioned(
           left: 16,
           bottom: 56,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(color: G.em, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(
+              color: G.em,
+              borderRadius: BorderRadius.circular(12),
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   'Levy paid',
-                  style: archivo(size: 12, weight: FontWeight.w600, color: Colors.white),
+                  style: archivo(
+                    size: 12,
+                    weight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
                 ),
                 const SizedBox(width: 4),
                 const Icon(Icons.check_rounded, size: 14, color: Colors.white),
@@ -241,7 +349,10 @@ class OnboardScreen extends StatelessWidget {
               Expanded(
                 child: Container(
                   width: double.infinity,
-                  decoration: BoxDecoration(color: one ? G.mint : const Color(0xFFFFF3C4), borderRadius: BorderRadius.circular(32)),
+                  decoration: BoxDecoration(
+                    color: one ? G.mint : const Color(0xFFFFF3C4),
+                    borderRadius: BorderRadius.circular(32),
+                  ),
                   clipBehavior: Clip.antiAlias,
                   child: one ? const _PassArt() : const _TokenArt(),
                 ),
@@ -249,7 +360,11 @@ class OnboardScreen extends StatelessWidget {
               const SizedBox(height: 24),
               Dots(page, align: MainAxisAlignment.start),
               const SizedBox(height: 12),
-              h2(one ? 'Invite guests in seconds' : 'Buy power, get your token instantly'),
+              h2(
+                one
+                    ? 'Invite guests in seconds'
+                    : 'Buy power, get your token instantly',
+              ),
               const SizedBox(height: 10),
               muted(
                 one
@@ -258,7 +373,13 @@ class OnboardScreen extends StatelessWidget {
                 size: 16,
               ),
               const SizedBox(height: 20),
-              GwButton(one ? 'Next' : 'Get started', onPressed: () async => _push(context, one ? const OnboardScreen(page: 2) : const SignUpScreen())),
+              GwButton(
+                one ? 'Next' : 'Get started',
+                onPressed: () async => _push(
+                  context,
+                  one ? const OnboardScreen(page: 2) : const SignUpScreen(),
+                ),
+              ),
             ],
           ),
         ),
@@ -281,12 +402,22 @@ class _PassArt extends StatelessWidget {
           decoration: BoxDecoration(
             color: G.em,
             borderRadius: BorderRadius.circular(26),
-            boxShadow: const [BoxShadow(color: Color(0xB30E5E45), blurRadius: 30, offset: Offset(0, 18), spreadRadius: -18)],
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0xB30E5E45),
+                blurRadius: 30,
+                offset: Offset(0, 18),
+                spreadRadius: -18,
+              ),
+            ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Gate pass for', style: archivo(size: 12, color: const Color(0xFFBCDCCD))),
+              Text(
+                'Gate pass for',
+                style: archivo(size: 12, color: const Color(0xFFBCDCCD)),
+              ),
               Text(
                 'Tunde Adebayo',
                 style: archivo(weight: FontWeight.w700, color: Colors.white),
@@ -294,10 +425,18 @@ class _PassArt extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 '482 913',
-                style: archivo(size: 34, weight: FontWeight.w800, spacing: 2.7, color: Colors.white),
+                style: archivo(
+                  size: 34,
+                  weight: FontWeight.w800,
+                  spacing: 2.7,
+                  color: Colors.white,
+                ),
               ),
               const SizedBox(height: 8),
-              Text('One-time · until 11:59 pm', style: archivo(size: 12, color: const Color(0xFFBCDCCD))),
+              Text(
+                'One-time · until 11:59 pm',
+                style: archivo(size: 12, color: const Color(0xFFBCDCCD)),
+              ),
             ],
           ),
         ),
@@ -319,7 +458,10 @@ class _PassArt extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Sent to Tunde', style: archivo(size: 13, weight: FontWeight.w700)),
+              Text(
+                'Sent to Tunde',
+                style: archivo(size: 13, weight: FontWeight.w700),
+              ),
               Text('via WhatsApp', style: archivo(size: 12, color: G.mute)),
             ],
           ),
@@ -330,7 +472,10 @@ class _PassArt extends StatelessWidget {
         top: 30,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(color: G.gold, borderRadius: BorderRadius.circular(99)),
+          decoration: BoxDecoration(
+            color: G.gold,
+            borderRadius: BorderRadius.circular(99),
+          ),
           child: Text(
             'No more gate calls',
             style: archivo(size: 13, weight: FontWeight.w700, color: G.goldInk),
@@ -352,16 +497,27 @@ class _TokenArt extends StatelessWidget {
         child: Container(
           width: 230,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-          decoration: BoxDecoration(color: G.tokenBg, borderRadius: BorderRadius.circular(26)),
+          decoration: BoxDecoration(
+            color: G.tokenBg,
+            borderRadius: BorderRadius.circular(26),
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Token ready · Main house', style: archivo(size: 12, color: G.tokenInk)),
+              Text(
+                'Token ready · Main house',
+                style: archivo(size: 12, color: G.tokenInk),
+              ),
               const SizedBox(height: 10),
               Text(
                 '3816 0472 9951\n2208 6634',
-                style: archivo(size: 21, weight: FontWeight.w800, color: Colors.white, height: 1.35),
+                style: archivo(
+                  size: 21,
+                  weight: FontWeight.w800,
+                  color: Colors.white,
+                  height: 1.35,
+                ),
               ),
               const SizedBox(height: 10),
               Row(
@@ -369,7 +525,11 @@ class _TokenArt extends StatelessWidget {
                 children: [
                   Text(
                     '44.0 kWh',
-                    style: archivo(size: 13, weight: FontWeight.w700, color: G.gold),
+                    style: archivo(
+                      size: 13,
+                      weight: FontWeight.w700,
+                      color: G.gold,
+                    ),
                   ),
                   Text('₦10,000', style: archivo(size: 13, color: G.tokenInk)),
                 ],
@@ -383,11 +543,17 @@ class _TokenArt extends StatelessWidget {
         bottom: 36,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Paid from wallet', style: archivo(size: 13, weight: FontWeight.w700)),
+              Text(
+                'Paid from wallet',
+                style: archivo(size: 13, weight: FontWeight.w700),
+              ),
               Text('In seconds', style: archivo(size: 12, color: G.mute)),
             ],
           ),
